@@ -8,6 +8,7 @@ GigabitEthernet0/2     unassigned      YES unset  administratively down down
 """.strip()
 
 JUNOS_RAW = """
+user@edge-rtr-01> show interfaces terse
 Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
 ge-0/0/0.0              up    up   inet     10.0.0.2/30
