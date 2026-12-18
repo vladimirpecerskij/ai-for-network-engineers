@@ -25,7 +25,7 @@ def parse_and_normalise_cisco(raw: str) -> list[dict]:
             "vendor": "cisco_ios",
             "name": r["interface"],
             "ip": None if ip.lower() == "unassigned" else ip,
-            "up": r["status"].lower() == "up" and r["protocol"].lower() == "up",
+            "up": r["status"].lower() == "up" and r.get("proto", r.get("protocol", "")).lower() == "up",
         })
     return normalised
 
