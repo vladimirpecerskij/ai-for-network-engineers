@@ -25,7 +25,7 @@ async def main():
             # 2. Чтение MCP Resource (standards://hardening)
             res = await session.read_resource("standards://hardening")
             print("\n=== Read MCP Resource (standards://hardening) ===")
-            print(list(res)[0].content)
+            print(res.contents[0].text)
 
             # 3. Вызов разрешённого tool
             print("\n=== Call Tool: get_bgp_summary('edge-rtr-02') ===")
