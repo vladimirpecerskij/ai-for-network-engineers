@@ -3,3 +3,5 @@ python-dotenv
 tiktoken
 pydantic
 jinja2
+textfsm
+ntc-templates
