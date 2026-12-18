@@ -1,7 +1,6 @@
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
-# Создаём MCP-сервер (совместимо с актуальным mcp Python SDK)
-mcp = FastMCP("netops-read-only")
+mcp = MCPServer("netops-read-only")
 
 INVENTORY = {
     "core-rtr-01": {"role": "core", "platform": "cisco_ios", "ip": "10.255.0.1"},
