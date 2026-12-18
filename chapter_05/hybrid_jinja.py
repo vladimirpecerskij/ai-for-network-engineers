@@ -36,6 +36,8 @@ if __name__ == "__main__":
 
     # Детерминированная проверка в коде (Deterministic gate)
     assert 2 <= intent.vlan <= 4094, f"Invalid VLAN: {intent.vlan}"
+    if intent.port.lower().startswith("gi") and not intent.port.startswith("GigabitEthernet"):
+        intent.port = "GigabitEthernet" + intent.port[2:]
     assert intent.port.startswith("GigabitEthernet"), f"Unexpected port format: {intent.port}"
 
     print("=== Extracted & Validated Intent ===")
