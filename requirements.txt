@@ -5,3 +5,4 @@ pydantic
 jinja2
 textfsm
 ntc-templates
+mcp[cli]

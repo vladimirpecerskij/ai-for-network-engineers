@@ -142,7 +142,10 @@ def run_bounded_agent(goal: str, max_steps: int = 4):
             if fn_name not in DISPATCHER:
                 obs = f"BLOCKED: Tool '{fn_name}' is not in allow-list."
             else:
-                obs = DISPATCHER[fn_name](**fn_args)
+                try:
+                    obs = DISPATCHER[fn_name](**fn_args)
+                except TypeError as e:
+                    obs = f"ARGUMENT ERROR: {e}. Please call {fn_name} again with all required arguments."
 
             print(f"[Observe] {obs}")
             audit_log({"step": step, "tool": fn_name, "args": fn_args, "output": obs})
