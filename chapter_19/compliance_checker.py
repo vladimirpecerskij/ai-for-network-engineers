@@ -1,3 +1,4 @@
+import argparse
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -6,7 +7,6 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from llm import chat
 
-# Детерминированные Hard Rules (блокируют CI merge при нарушении, стр. 262-263)
 HARD_RULES = [
     {
         "id": "SEC-001",
@@ -25,7 +25,7 @@ HARD_RULES = [
     },
 ]
 
-def check_single_device(cfg_path: Path) -> dict:
+def check_single_device(cfg_path: Path, ci_only: bool = False) -> dict:
     text = cfg_path.read_text(encoding="utf-8")
     hard_violations = []
 
@@ -35,23 +35,24 @@ def check_single_device(cfg_path: Path) -> dict:
         if "required_regex" in rule and not rule["required_regex"].search(text):
             hard_violations.append(f"{rule['id']}: {rule['desc']}")
 
-    # AI Soft Rule: краткая оценка качества описаний интерфейсов
-    soft_note = chat(
-        f"In 1 short sentence, check if interface descriptions in this Cisco config clearly explain port roles:\n\n{text}",
-        temperature=0.0,
-        max_tokens=80,
-    )
+    if ci_only:
+        soft_note = "Skipped in --ci-only mode (deterministic gate)"
+    else:
+        soft_note = chat(
+            f"In 1 short sentence, check if interface descriptions in this Cisco config clearly explain port roles:\n\n{text}",
+            temperature=0.0,
+            max_tokens=80,
+        )
     return {
         "device": cfg_path.name,
         "hard_violations": hard_violations,
         "ai_soft_review": soft_note,
     }
 
-def run_fleet_audit(data_dir: Path) -> int:
+def run_fleet_audit(data_dir: Path, ci_only: bool = False) -> int:
     cfg_files = sorted(data_dir.glob("*.cfg"))
-    # Fan-out / Fan-in параллельный аудит (стр. 259-260)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(check_single_device, cfg_files))
+        results = list(pool.map(lambda p: check_single_device(p, ci_only=ci_only), cfg_files))
 
     total_high = 0
     print("=== Fleet Compliance Audit Report ===")
@@ -61,12 +62,16 @@ def run_fleet_audit(data_dir: Path) -> int:
         print(f"\n[{status}] {r['device']}")
         for v in r["hard_violations"]:
             print(f"   - [HIGH / CI BLOCK] {v}")
-        print(f"   - [AI Soft Review]  {r['ai_soft_review']}")
+        print(f"   - [Soft Review]     {r['ai_soft_review']}")
 
-    # Возвращаем ненулевой exit code для блокировки CI/CD при нарушениях (стр. 267)
     return 1 if total_high > 0 else 0
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ci-only", action="store_true", help="Run deterministic hard rules only (for CI/CD)")
+    args = parser.parse_args()
+
     data_path = Path(__file__).resolve().parent.parent / "data"
-    exit_code = run_fleet_audit(data_path)
+    exit_code = run_fleet_audit(data_path, ci_only=args.ci_only)
     print(f"\nCI Gate Exit Code: {exit_code} (0 = allow merge, 1 = block merge)")
+    sys.exit(exit_code)
