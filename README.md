@@ -1,5 +1,7 @@
 # AI for Network Engineers — Practical Lab Repository
 
+[![Network Config Compliance Gate](https://github.comai-for-network-engineers/actions/workflows/network-compliance.yml/badge.svg)](https://github.comai-for-network-engineers/actions/workflows/network-compliance.yml)
+
 Полный набор практических заданий, паттернов безопасности и мини-проектов по книге Джозефа Бароша **«AI for Network Engineers» (2026)**, реализованный для **Cisco IOS / Junos** на базе локальной **Ollama** (`qwen2.5:0.5b`).
 
 ## Архитектурные принципы репозитория
